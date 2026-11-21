@@ -17,7 +17,7 @@ export function Panel({
     <div
       {...rest}
       className={cn(
-        "relative h-full max-h-[46rem] w-full overflow-hidden rounded-xl border border-rule bg-graphite/70 p-4 md:p-6 [@media(max-height:700px)]:p-3",
+        "relative h-full max-h-[46rem] w-full overflow-hidden rounded-[20px] border border-rule bg-graphite/70 p-5 md:p-7 [@media(max-height:700px)]:p-3",
         className,
       )}
     >
@@ -101,11 +101,11 @@ export function Tiles({
           key={t}
           style={v(start + k)}
           className={cn(
-            "s-in flex items-start justify-between gap-3 rounded-xl border bg-carbon/70 px-4 py-4 md:px-5 md:py-5 [@media(max-height:700px)]:px-3 [@media(max-height:700px)]:py-2.5 [@media(max-height:640px)]:py-1.5",
+            "s-in flex items-start justify-between gap-3 rounded-2xl border bg-carbon/70 px-4 py-4 md:px-[22px] md:py-5 [@media(max-height:700px)]:px-3 [@media(max-height:700px)]:py-2.5 [@media(max-height:640px)]:py-1.5",
             accentFirst && k === 0 ? "border-signal/50" : "border-rule-strong",
           )}
         >
-          <span className="display min-w-0 text-[clamp(0.9375rem,1.9vw,1.25rem)] [--wdth:100] [overflow-wrap:anywhere] [@media(max-height:700px)]:text-sm [@media(max-height:640px)]:text-[0.8125rem] [@media(max-height:640px)]:leading-tight">
+          <span className="display min-w-0 text-[clamp(0.9375rem,1.6vw,1.15rem)] [--wdth:100] [overflow-wrap:anywhere] [@media(max-height:700px)]:text-sm [@media(max-height:640px)]:text-[0.8125rem] [@media(max-height:640px)]:leading-tight">
             {t}
           </span>
           <span className="pt-1 font-mono text-[0.625rem] tabular-nums text-smoke max-[360px]:hidden">

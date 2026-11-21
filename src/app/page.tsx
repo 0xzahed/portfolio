@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
+import { TechMarquee } from "@/components/sections/TechMarquee";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { Process } from "@/components/sections/Process";
 import { SelectedWork } from "@/components/sections/SelectedWork";
@@ -21,6 +22,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <TechMarquee />
       <Suspense>
         <About />
       </Suspense>

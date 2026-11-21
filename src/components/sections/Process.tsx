@@ -1,46 +1,72 @@
 import { about } from "@/data/portfolio";
-import { RevealLines } from "@/components/ui/Reveal";
-import { BuildVisual, DesignVisual, EngineerVisual, OptimizeVisual } from "@/components/story/processVisuals";
 import { reveal } from "@/lib/reveal";
 import { cn, pad } from "@/lib/utils";
 
-const VISUALS = [DesignVisual, EngineerVisual, BuildVisual, OptimizeVisual];
-
-/** How I work as alternating editorial rows: text one side, live diagram the other. */
-export function Process() {
+function Check() {
   return (
-    <section aria-labelledby="process-title" className="relative border-t border-rule py-12 md:py-24">
-      <div className="shell mb-8 md:mb-12">
-        <RevealLines
-          id="process-title"
-          lines={["How I", "work"]}
-          className="display text-[clamp(2.25rem,7vw,7.5rem)] [--wdth:76]"
-        />
-      </div>
-      <div className="shell space-y-10 md:space-y-14">
-        {about.process.map((s, k) => {
-          const Visual = VISUALS[k];
-          const flip = k % 2 === 1;
-          return (
-            <div key={s.label} className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-x-6">
-              <div {...reveal(0)} className={cn("md:col-span-4", flip ? "md:order-2 md:col-start-9" : "md:col-start-1")}>
-                <p className="display text-signal tabular-nums text-[clamp(2rem,4vw,3rem)] [--wdth:62]">{pad(k + 1)}</p>
-                <h3 className="display mt-2 text-[clamp(1.75rem,3vw,2.5rem)] [--wdth:104]">{s.label}</h3>
-                <p className="mt-3 max-w-[36ch] leading-relaxed text-bone/85">{s.text}</p>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {s.points.map((p) => (
-                    <li key={p} className="rounded-full border border-rule-strong px-3.5 py-1.5 text-sm text-bone/90">
-                      {p}
-                    </li>
-                  ))}
-                </ul>
+    <svg aria-hidden viewBox="0 0 16 16" fill="none" className="size-3.5">
+      <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** How I work: four step cards in a row, joined by a rail, each with its checklist. */
+export function Process() {
+  const steps = about.process;
+  return (
+    <section id="process" aria-labelledby="process-title" className="section-y relative">
+      <div className="shell">
+        <div {...reveal(0)} className="mb-11 flex flex-wrap items-end justify-between gap-8">
+          <div>
+            <p className="eyebrow-pill mb-5">Process</p>
+            <h2 id="process-title" className="display t-section [--wdth:80]">
+              How I <span className="grad-text">work.</span>
+            </h2>
+          </div>
+          <p className="max-w-[38ch] text-[0.9375rem] leading-relaxed text-ash">
+            The same {steps.length} steps on every project, small or large. Nothing ships without passing through each one.
+          </p>
+        </div>
+
+        <ol className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* rail linking the step numbers (desktop) */}
+          <span aria-hidden className="absolute left-7 right-7 top-[3.05rem] hidden h-px bg-gradient-to-r from-rule-strong via-rule-strong to-transparent lg:block" />
+          {steps.map((s, k) => (
+            <li
+              key={s.label}
+              {...reveal(k)}
+              className={cn(
+                "relative flex flex-col rounded-[28px] border p-6 transition-[border-color,transform] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-white/25 md:p-7",
+                k === steps.length - 1
+                  ? "border-rule-strong bg-[radial-gradient(at_20%_0,#26262b,#070708_70%)]"
+                  : "surface border-rule",
+              )}
+            >
+              <div className="flex items-center justify-between">
+                <span className="relative z-10 grid size-11 place-items-center rounded-full border border-rule-strong bg-ink font-mono text-sm tabular-nums text-bone">
+                  {pad(k + 1)}
+                </span>
+                <span className="text-xs text-smoke">
+                  Step {k + 1} of {steps.length}
+                </span>
               </div>
-              <div {...reveal(1)} className={cn("md:col-span-7", flip ? "md:order-1 md:col-start-1" : "md:col-start-6")}>
-                <Visual points={s.points} />
-              </div>
-            </div>
-          );
-        })}
+
+              <h3 className="mt-8 text-[1.5rem] font-semibold tracking-[-0.03em] text-bone">{s.label}</h3>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-ash">{s.text}</p>
+
+              <ul className="mt-auto space-y-2.5 border-t border-rule pt-5">
+                {s.points.map((p) => (
+                  <li key={p} className="flex items-center gap-2.5 text-sm text-bone/90">
+                    <span className="grid size-5 place-items-center rounded-full bg-mint/10 text-mint">
+                      <Check />
+                    </span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

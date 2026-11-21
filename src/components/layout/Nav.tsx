@@ -6,6 +6,7 @@ import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react
 import { useEffect, useState, type MouseEvent } from "react";
 import { useIntro } from "@/components/providers/IntroProvider";
 import { useScrollTo } from "@/components/providers/SmoothScroll";
+import { Arrow } from "@/components/ui/Arrow";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { navItems, person, socials } from "@/data/portfolio";
 import { useLenis } from "lenis/react";
@@ -51,15 +52,17 @@ export function Nav() {
   return (
     <>
       <m.header
-        className="fixed inset-x-0 top-0 z-[60]"
+        className="fixed inset-x-0 top-0 z-[60] px-3 pt-3 md:pt-3.5"
         initial={{ transform: "translateY(-100%)" }}
         animate={{ transform: ready ? "translateY(0%)" : "translateY(-100%)" }}
         transition={{ duration: 0.8, ease: EASE, delay: 0.4 }}
       >
         <div
           className={cn(
-            "shell flex items-center justify-between transition-[padding,background-color,border-color] duration-500 ease-[var(--ease-out-expo)]",
-            compact ? "py-3" : "py-6",
+            "mx-auto flex h-[58px] w-full max-w-[940px] items-center justify-between rounded-[28px] border pl-5 pr-2 transition-[background-color,border-color,box-shadow] duration-500 ease-[var(--ease-out-expo)] md:backdrop-blur-xl",
+            compact || open
+              ? "border-rule-strong bg-[linear-gradient(#1c1c1ef2,#080809f2)] shadow-[0_20px_50px_-20px_rgba(255,255,255,0.12)] md:bg-[linear-gradient(#1c1c1ed9,#080809d9)]"
+              : "border-rule bg-[linear-gradient(#1c1c1eb3,#080809b3)]",
           )}
         >
           <Link
@@ -79,13 +82,13 @@ export function Nav() {
           </Link>
 
           <nav aria-label="Primary" className="hidden md:block">
-            <ul className="flex items-center gap-9 text-[0.8125rem] tracking-[0.04em] uppercase text-bone/80">
+            <ul className="flex items-center gap-1 text-sm text-ash">
               {navItems.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={`/${item.href}`}
                     onClick={(e) => go(e, item.href)}
-                    className="link-line hover:text-bone"
+                    className="rounded-full px-3.5 py-2 transition-colors duration-200 hover:bg-white/[0.06] hover:text-bone"
                   >
                     {item.label}
                   </Link>
@@ -95,12 +98,13 @@ export function Nav() {
           </nav>
 
           <div className="flex items-center gap-6">
-            {person.available && (
-              <p className="hidden items-center gap-2.5 text-[0.6875rem] uppercase tracking-[0.12em] text-ash lg:flex">
-                <StatusDot />
-                Available for work
-              </p>
-            )}
+            <Link
+              href="/#contact"
+              onClick={(e) => go(e, "#contact")}
+              className="btn btn-primary hidden !min-h-10 !px-4 !text-sm md:inline-flex"
+            >
+              Let&apos;s talk <Arrow className="size-3.5" />
+            </Link>
             <button
               type="button"
               className="relative z-10 -mr-2 flex h-10 items-center gap-3 px-2 text-[0.75rem] uppercase tracking-[0.14em] md:hidden"
@@ -126,14 +130,6 @@ export function Nav() {
             </button>
           </div>
         </div>
-        {/* Dark backdrop fades in once the bar compacts. */}
-        <div
-          aria-hidden
-          className={cn(
-            "absolute inset-0 -z-10 bg-ink/95 transition-opacity duration-500",
-            compact && !open ? "opacity-100" : "opacity-0",
-          )}
-        />
       </m.header>
 
       <AnimatePresence>

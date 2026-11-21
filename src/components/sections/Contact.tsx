@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { contact, person, socials } from "@/data/portfolio";
 import { Magnetic } from "@/components/ui/Magnetic";
-import { RevealLines } from "@/components/ui/Reveal";
+import { Arrow } from "@/components/ui/Arrow";
 import { reveal } from "@/lib/reveal";
 
 export function Contact() {
@@ -22,29 +22,43 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative border-t border-rule pb-12 pt-12 md:pb-20 md:pt-28"
+      className="relative pb-16 pt-16 md:pb-22 md:pt-22"
     >
       <div className="shell">
-        <RevealLines
-          id="contact-title"
-          lines={contact.heading}
-          className="display text-[9.5vw] [--wdth:96] md:text-[clamp(2.75rem,9vw,11rem)]"
-        />
+        <div {...reveal(0)} className="flex flex-wrap items-end justify-between gap-8">
+          <div>
+            <p className="eyebrow-pill mb-5">Have a good problem?</p>
+            <h2 id="contact-title" className="display t-section [--wdth:96]">
+              {contact.heading[0]}
+              <br />
+              <span className="grad-text">{contact.heading[1]}</span>
+            </h2>
+            <p className="t-lead mt-4 max-w-[40ch] leading-relaxed text-ash">{contact.subtext}</p>
+          </div>
+          <Magnetic strength={0.25}>
+            <a
+              href={`mailto:${person.email}?subject=${encodeURIComponent("Project enquiry")}`}
+              className="btn btn-primary !min-h-14 !px-7"
+            >
+              {contact.cta} <Arrow />
+            </a>
+          </Magnetic>
+        </div>
 
-        <div className="mt-10 md:mt-14">
-          <div {...reveal(0, "left")} className="border-t border-rule py-8">
+        <div className="mt-10 md:mt-11">
+          <div {...reveal(0, "left")} className="rounded-[28px] border border-rule bg-[radial-gradient(at_50%_0,#1a1a1d,#070708_70%)] p-6 md:p-10">
             <p className="text-sm text-ash">Email — click to write, or copy it</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
               <a
                 href={`mailto:${person.email}`}
-                className="display link-line break-all text-[clamp(1.75rem,6vw,4.5rem)] leading-none [--wdth:96]"
+                className="display link-line break-all text-[clamp(1.15rem,4.6vw,2.6rem)] leading-none [--wdth:96]"
               >
                 {person.email}
               </a>
               <button
                 type="button"
                 onClick={copy}
-                className="h-11 shrink-0 cursor-pointer border border-rule-strong px-5 text-[0.6875rem] uppercase tracking-[0.1em] text-ash transition-colors hover:border-bone hover:text-bone"
+                className="h-11 shrink-0 cursor-pointer rounded-full border border-rule-strong px-5 text-[0.6875rem] uppercase tracking-[0.1em] text-ash transition-colors hover:border-bone hover:text-bone"
                 aria-label={copied ? "Email copied" : "Copy email address"}
               >
                 {copied ? <span className="text-signal">Copied</span> : "Copy"}
@@ -54,51 +68,28 @@ export function Contact() {
               {copied ? "Email address copied to clipboard" : ""}
             </span>
           </div>
-          <dl>
-              {socials.map((s, k) => (
-                <div
-                  key={s.label}
-                  {...reveal(1 + k, "left")}
-                  className="border-t border-rule last:border-b"
-                >
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd>
-                    <Magnetic strength={0.08} className="block">
-                      <a
-                        href={s.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-center justify-between py-5"
-                      >
-                        <span className="text-sm text-ash transition-colors group-hover:text-bone">
-                          {s.label}
-                        </span>
-                        <span className="flex items-center gap-3 text-lg md:text-xl">
-                          <span className="link-line">{s.handle}</span>
-                        </span>
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </Magnetic>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-          <div className="mt-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <p {...reveal(2)} className="max-w-[34ch] text-xl leading-snug md:text-2xl">
-              {contact.subtext}
-            </p>
-            <div {...reveal(3, "scale")}>
-              <Magnetic strength={0.25}>
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {socials.map((s, k) => (
+              <li key={s.label} {...reveal(1 + k)}>
                 <a
-                  href={`mailto:${person.email}?subject=${encodeURIComponent("Project enquiry")}`}
-                  className="inline-flex h-16 items-center gap-4 bg-signal pl-7 pr-6 text-[0.9375rem] font-medium uppercase tracking-[0.08em] text-ink transition-colors duration-300 hover:bg-mint md:h-20 md:pl-9 md:pr-8"
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between rounded-2xl border border-rule bg-[#0e0e0f] px-[22px] py-5 transition-colors duration-300 hover:border-white/35 hover:bg-[#141416]"
                 >
-                  {contact.cta}
+                  <span>
+                    <span className="block text-xs text-ash">{s.label}</span>
+                    <span className="mt-0.5 block text-[1.05rem] font-semibold text-bone">{s.handle}</span>
+                  </span>
+                  <span className="grid size-9 place-items-center rounded-full border border-rule-strong text-ash transition-[background-color,color,transform] duration-300 group-hover:rotate-45 group-hover:bg-white group-hover:text-black">
+                    <Arrow />
+                  </span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
-              </Magnetic>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
+
         </div>
       </div>
     </section>

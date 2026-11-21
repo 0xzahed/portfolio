@@ -40,7 +40,8 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --gutter: clamp(1.25rem, 3.5vw, 3rem);
+    --gutter: clamp(1rem, 2.5vw, 1.25rem);
+    --shell-max: 1180px;
     --nav-h: 4.5rem;
   }
 
@@ -93,7 +94,43 @@
     padding-inline: var(--gutter);
     margin-inline: auto;
     width: 100%;
-    max-width: 112rem;
+    max-width: calc(var(--shell-max) + 2 * var(--gutter));
+  }
+
+  /* Type scale — sized after the reference layout (h1 ≤ 7.4rem, headings ≤ 4rem). */
+  .t-hero { font-size: clamp(2.6rem, min(8.6vw, 15svh), 7.4rem); }
+  .t-section { font-size: clamp(2.2rem, 5vw, 4rem); }
+  .t-statement { font-size: clamp(2rem, 5.2vw, 4.2rem); }
+  .t-project { font-size: clamp(2.2rem, 4.6vw, 4.4rem); }
+
+  /* Section headings read as sentences, not shouting: the hero keeps the caps. */
+  :is(.t-section, .t-statement, .t-project),
+  .display:is(.t-section, .t-statement, .t-project) {
+    text-transform: none;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .t-sub { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+  .t-card { font-size: clamp(1.15rem, 1.6vw, 1.3rem); }
+  .t-lead { font-size: clamp(1.0625rem, 1.3vw, 1.125rem); }
+
+  /* Section rhythm: 64px phones, 88px desktop. */
+  .section-y { padding-block: 4rem; }
+  @media (min-width: 768px) { .section-y { padding-block: 5.5rem; } }
+
+  /* Cards: large 28px radius / 28px padding, small 16px radius / 20×22px. */
+  .card {
+    border: 1px solid var(--color-rule);
+    background: rgb(14 14 15 / 0.85);
+    border-radius: 28px;
+    padding: 1.75rem;
+  }
+  .card-sm {
+    border: 1px solid var(--color-rule);
+    background: rgb(14 14 15 / 0.85);
+    border-radius: 16px;
+    padding: 1.25rem 1.375rem;
   }
 
   /* Display type: Archivo with a variable width axis. */
@@ -129,7 +166,7 @@
   }
 
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-ash);
@@ -374,6 +411,14 @@
       stroke-dashoffset: 0;
     }
   }
+  .sg-flow {
+    animation: sg-flow 1.6s linear infinite;
+  }
+  @keyframes sg-flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
   .sg-static .sg-node {
     opacity: 1;
   }
@@ -388,6 +433,103 @@
     .sg-edge {
       stroke-dashoffset: 0;
       animation: none !important;
+    }
+  }
+}
+
+/*
+ * Reference-style surfaces: pill eyebrows, pill buttons, gradient text,
+ * bento cells and the tech marquee.
+ */
+@layer components {
+  .eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    border: 1px solid var(--color-rule-strong);
+    background: rgb(255 255 255 / 0.03);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition:
+      transform 0.25s var(--ease-out-expo),
+      background-color 0.25s,
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+  }
+  .btn svg {
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+  .btn:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .btn-primary {
+    background: #f5f5f7;
+    color: #000;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgb(0 0 0 / 0.14),
+      0 14px 40px -12px rgb(255 255 255 / 0.35);
+  }
+  .btn-ghost {
+    background: #0e0e0f;
+    border-color: var(--color-rule-strong);
+    color: var(--color-bone);
+  }
+  .btn-ghost:hover {
+    background: #141416;
+    border-color: var(--color-bone);
+  }
+
+  .grad-text {
+    background: linear-gradient(180deg, #ffffff, #8e9aa2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .surface {
+    background: linear-gradient(#131315, #070708);
+  }
+
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 55s linear infinite;
+  }
+  .marquee-track.reverse {
+    animation-duration: 65s;
+    animation-direction: reverse;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
     }
   }
 }

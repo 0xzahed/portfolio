@@ -1,8 +1,7 @@
 import { getGitHubActivity } from "@/lib/github";
 import { github, projects } from "@/data/portfolio";
-import { RevealLines } from "@/components/ui/Reveal";
-import { ArrowLink } from "@/components/ui/ArrowLink";
-import { ActivityTabs } from "./ActivityTabs";
+import { ActivityBento } from "./ActivityBento";
+import { reveal } from "@/lib/reveal";
 
 const WEEKS = 53;
 
@@ -34,28 +33,27 @@ function stackFrequency(): [string, number][] {
   return top.map(([n, c]) => [n, c / max]);
 }
 
-/** GitHub activity as a tabbed panel: Year / Languages / Recent. */
+/** GitHub activity as a bento: skyline, stats, languages and recent repos all visible at once. */
 export async function Activity() {
   const data = await getGitHubActivity();
 
   const heading = (
-    <div className="shell mb-8 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between">
-      <RevealLines
-        id="activity-title"
-        lines={["Code / build", "/ ship"]}
-        className="display text-[clamp(2.25rem,6.2vw,7rem)] [--wdth:80]"
-      />
-      {data && (
-        <ArrowLink href={`https://github.com/${data.username}`} className="text-sm md:mb-[0.6em]">
-          github.com/{data.username}
-        </ArrowLink>
-      )}
+    <div {...reveal(0)} className="shell mb-11 flex flex-wrap items-end justify-between gap-8">
+      <div>
+        <p className="eyebrow-pill mb-5">On GitHub</p>
+        <h2 id="activity-title" className="display t-section [--wdth:80]">
+          Code, build, <span className="grad-text">ship.</span>
+        </h2>
+      </div>
+      <p className="max-w-[38ch] text-[0.9375rem] leading-relaxed text-ash">
+        Live from GitHub, refreshed daily. Real numbers, nothing hand-typed.
+      </p>
     </div>
   );
 
   if (!data || !data.days) {
     return (
-      <section aria-labelledby="activity-title" className="relative border-t border-rule py-12 md:py-24">
+      <section aria-labelledby="activity-title" className="section-y relative">
         {heading}
         <div className="shell">
           <EmptyGrid />
@@ -71,10 +69,11 @@ export async function Activity() {
   const languages: [string, number][] = data.languages.length ? data.languages.map((l) => [l.name, l.share]) : stackFrequency();
 
   return (
-    <section aria-labelledby="activity-title" className="relative border-t border-rule py-12 md:py-24">
+    <section aria-labelledby="activity-title" className="section-y relative">
       {heading}
       <div className="shell">
-        <ActivityTabs
+        <ActivityBento
+          username={data.username}
           days={data.days}
           contributions={data.totalContributions}
           repos={data.publicRepos}

@@ -8,12 +8,17 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { useLocalTime } from "@/hooks/useLocalTime";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { person } from "@/data/portfolio";
+import { person, projects } from "@/data/portfolio";
 import portrait from "@/assets/zahed-portrait.webp";
 import { DitherPortrait } from "@/components/ui/DitherPortrait";
+import { Arrow } from "@/components/ui/Arrow";
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
-const HEADLINE = ["Building", "digital", "systems."];
+const HEADLINE = [
+  { text: "I build digital", grad: false },
+  { text: "systems that", grad: false },
+  { text: "actually ship.", grad: true },
+];
 
 export function Hero() {
   const { ready } = useIntro();
@@ -21,14 +26,13 @@ export function Hero() {
   // Re-flowing huge type every frame is the most expensive effect on the page,
   // so phones get the line reveal at final width.
   const small = useMediaQuery("(max-width: 767px)");
-  const startW = small ? undefined : 62;
   const scrollTo = useScrollTo();
   const time = useLocalTime(person.timezone);
   const ref = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const headY = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "-18%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const fade = useTransform(scrollYProgress, [0, 0.7], [1, small ? 1 : 0]);
 
   return (
     <section
@@ -45,7 +49,7 @@ export function Hero() {
           {/* Phones: sits in the empty space above the headline. Desktop: stands on the rule, right of the type. */}
           <m.div
             aria-hidden
-            className="pointer-events-none relative -mb-[4svh] ml-auto aspect-[433/692] h-[50svh] lg:absolute lg:bottom-0 lg:right-[max(var(--gutter),calc((100%-112rem)/2+var(--gutter)))] lg:mb-0 lg:h-[min(92svh,920px)]"
+            className="pointer-events-none relative -mb-[4svh] ml-auto aspect-[433/692] h-[42svh] md:h-[40svh] lg:absolute lg:bottom-0 lg:right-[max(var(--gutter),calc((100%-var(--shell-max))/2))] lg:mb-0 lg:h-[min(80svh,760px)]"
             initial={{ opacity: 0, transform: reduce ? "none" : "translateY(40px)" }}
             animate={ready ? { opacity: 1, transform: "translateY(0px)" } : { opacity: 0, transform: reduce ? "none" : "translateY(40px)" }}
             transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.3 }}
@@ -59,35 +63,40 @@ export function Hero() {
           </m.div>
 
         <m.p
-          className="js-reveal eyebrow relative z-10 mb-6 md:mb-10"
+          className="js-reveal eyebrow-pill relative z-10 mb-6 md:mb-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: ready ? 1 : 0 }}
           transition={{ duration: 0.8, delay: 0.05 }}
         >
-          {person.name} — {person.roles.join(" · ")}
+          <StatusDot />
+          {person.availability}
         </m.p>
 
-        <m.h1 id="hero-title" style={{ y: headY }} className="display relative z-10 text-ash text-[clamp(2.25rem,min(11.6vw,17svh),14rem)]">
+        <m.p
+          className="js-reveal relative z-10 mb-3 text-[clamp(1.05rem,1.6vw,1.35rem)] text-ash md:mb-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: ready ? 1 : 0 }}
+          transition={{ duration: 0.8, delay: 0.1 }}
+        >
+          Hi, I&apos;m <span className="font-semibold text-bone">{person.name}</span>, {person.role.toLowerCase()} in{" "}
+          {person.location.split(",")[0]}.
+        </m.p>
+
+        <m.h1
+          id="hero-title"
+          style={{ y: headY }}
+          className="display relative z-10 text-[clamp(2.6rem,min(7.4vw,13svh),6.6rem)] normal-case leading-[0.98] tracking-[-0.042em] [word-spacing:0.04em] [--wdth:100]"
+        >
           <span className="sr-only">{`${person.name}, ${person.role.toLowerCase()} — `}</span>
-          {HEADLINE.map((word, i) => (
-            <span
-              key={word}
-              className={`block overflow-hidden pb-[0.04em] ${i === 1 ? "md:pl-[14vw]" : ""}`}
-            >
+          {HEADLINE.map((line, i) => (
+            <span key={line.text} className="block overflow-hidden pb-[0.08em]">
               <m.span
-                className="js-reveal wdth block origin-left bg-gradient-to-b from-bone via-[#C0C8CA] to-signal bg-clip-text text-transparent"
-                initial={{ transform: "translateY(105%)", ["--wdth" as string]: startW ?? (i === 2 ? 100 : 112) }}
-                animate={
-                  ready
-                    ? { transform: "translateY(0%)", ["--wdth" as string]: i === 2 ? 100 : 112 }
-                    : { transform: "translateY(105%)", ["--wdth" as string]: startW ?? (i === 2 ? 100 : 112) }
-                }
-                transition={{
-                  transform: { duration: 1, ease: EASE_OUT, delay: 0.1 + i * 0.08 },
-                  ["--wdth" as string]: { duration: 1.8, ease: [0.65, 0, 0.35, 1] as const, delay: 0.45 + i * 0.09 },
-                }}
+                className={`js-reveal block ${line.grad ? "grad-text" : "bg-gradient-to-b from-bone to-[#C0C8CA] bg-clip-text text-transparent"}`}
+                initial={{ transform: "translateY(105%)" }}
+                animate={{ transform: ready ? "translateY(0%)" : "translateY(105%)" }}
+                transition={{ duration: 1, ease: EASE_OUT, delay: 0.15 + i * 0.09 }}
               >
-                {word}
+                {line.text}
               </m.span>
             </span>
           ))}
@@ -95,57 +104,58 @@ export function Hero() {
         </div>
 
         <m.div
-          className="js-reveal relative z-10 mt-8 grid grid-cols-1 gap-y-8 border-t border-rule pt-6 md:mt-10 md:grid-cols-12 md:gap-x-6"
+          className="js-reveal relative z-10 mt-8 grid grid-cols-1 md:mt-10 md:grid-cols-12 md:gap-x-6"
           initial={false}
           animate={{ transform: ready ? "translateY(0px)" : "translateY(24px)" }}
           transition={{ duration: 0.85, ease: EASE_OUT, delay: 0.7 }}
         >
-          <p className="max-w-[34ch] text-lg leading-snug text-ash md:col-span-4 lg:col-span-5 md:text-xl">{person.intro}</p>
+          <div className="md:col-span-7 lg:col-span-6">
+            <p className="t-lead max-w-[46ch] leading-relaxed text-ash">{person.intro}</p>
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm md:col-span-4 md:col-start-5 lg:col-start-6">
-            <div>
-              <dt className="text-ash">Based in</dt>
-              <dd className="text-ash">
-                {person.location}
-                <span className="ml-2 font-mono text-xs text-ash tabular-nums" suppressHydrationWarning>
-                  {time}
-                </span>
-              </dd>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <a
+                  href="#work"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("#work");
+                  }}
+                  className="btn btn-primary"
+                >
+                  View my work <Arrow />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("#contact");
+                  }}
+                  className="btn btn-ghost"
+                >
+                  Let&apos;s work together
+                </a>
+              </Magnetic>
             </div>
-            <div>
-              <dt className="text-ash">Status</dt>
-              <dd className="flex items-center gap-2 text-ash">
-                <StatusDot />
-                {person.availability}
-              </dd>
-            </div>
-          </dl>
 
-          <div className="flex flex-wrap items-start gap-3 md:col-span-4 md:col-start-9 md:justify-end lg:col-span-4 lg:col-start-9">
-            <Magnetic>
-              <a
-                href="#work"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo("#work");
-                }}
-                className="inline-flex h-12 items-center border border-rule-strong bg-carbon px-6 text-sm font-medium text-ash transition-colors duration-300 hover:border-signal hover:text-mint"
-              >
-                View projects
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo("#contact");
-                }}
-                className="inline-flex h-12 items-center border border-rule-strong bg-ink/85 px-6 text-sm text-ash md:backdrop-blur-sm transition-colors duration-300 hover:border-bone hover:text-bone"
-              >
-                Let&apos;s work together
-              </a>
-            </Magnetic>
+            <dl className="mt-9 flex flex-wrap divide-x divide-rule rounded-2xl border border-rule bg-white/[0.02] backdrop-blur-sm sm:inline-flex">
+              {[
+                ["Years building", `${new Date().getFullYear() - 2024 + 1}+`],
+                ["Projects shipped", String(projects.length)],
+              ].map(([k, v]) => (
+                <div key={k} className="flex flex-col-reverse px-5 py-3">
+                  <dt className="text-xs text-ash">{k}</dt>
+                  <dd className="text-xl font-bold tracking-[-0.03em] text-bone">{v}</dd>
+                </div>
+              ))}
+              <div className="flex flex-col-reverse px-5 py-3">
+                <dt className="text-xs text-ash">{person.location}</dt>
+                <dd className="font-mono text-xl font-semibold tabular-nums tracking-[-0.02em] text-bone" suppressHydrationWarning>
+                  {time || "--:--"}
+                </dd>
+              </div>
+            </dl>
           </div>
         </m.div>
       </m.div>

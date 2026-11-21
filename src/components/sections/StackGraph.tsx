@@ -76,7 +76,7 @@ const RX = 100;
 const RY = 72;
 const round = (n: number) => Math.round(n * 10) / 10;
 
-type N = { id: string; label: string; kind: "cat" | "leaf"; x: number; y: number; w: number; h: number; i: number };
+type N = { id: string; label: string; kind: "cat" | "leaf"; x: number; y: number; w: number; h: number; i: number; count?: number };
 type E = { a: string; b: string; kind: "spoke" | "built" | "flow"; d: string; key: string; i: number };
 
 function build(variant: Variant) {
@@ -88,29 +88,36 @@ function build(variant: Variant) {
   const groups = skills.filter((g) => ANGLES[g.id] && cfg.pos[g.id]);
   for (const g of groups) {
     const [cx, cy] = cfg.pos[g.id];
-    nodes.set(`cat:${g.id}`, { id: `cat:${g.id}`, label: g.label, kind: "cat", x: cx, y: cy, w: Math.round(g.label.length * 8.4 + 40), h: 36, i: order++ });
+    nodes.set(`cat:${g.id}`, { id: `cat:${g.id}`, label: g.label, kind: "cat", x: cx, y: cy, w: Math.round(g.label.length * 8 + 64), h: 40, i: order++, count: g.items.length });
     g.items.forEach((item, k) => {
       const id = `t:${item.toLowerCase()}`;
       const deg = ANGLES[g.id][k];
       if (deg == null || nodes.has(id)) return;
       const r = (deg * Math.PI) / 180;
-      nodes.set(id, { id, label: item, kind: "leaf", x: round(cx + RX * Math.cos(r)), y: round(cy + RY * Math.sin(r)), w: Math.round(item.length * 7.3 + 28), h: 30, i: order++ });
+      nodes.set(id, { id, label: item, kind: "leaf", x: round(cx + RX * Math.cos(r)), y: round(cy + RY * Math.sin(r)), w: Math.round(item.length * 7.3 + 42), h: 30, i: order++ });
     });
   }
 
   let e = 0;
   const line = (a: N, b: N) => `M${a.x},${a.y} L${b.x},${b.y}`;
+  // Spokes bow slightly, so each cluster reads as a soft fan instead of a starburst.
+  const curve = (a: N, b: N) => {
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const k = 0.14;
+    return `M${a.x},${a.y} Q${round(mx - (b.y - a.y) * k)},${round(my + (b.x - a.x) * k)} ${b.x},${b.y}`;
+  };
   for (const g of groups) {
     for (const item of g.items) {
       const id = `t:${item.toLowerCase()}`;
       const leaf = nodes.get(id);
-      if (leaf) edges.push({ a: `cat:${g.id}`, b: id, kind: "spoke", d: line(nodes.get(`cat:${g.id}`)!, leaf), key: `${g.id}>${id}`, i: e++ });
+      if (leaf) edges.push({ a: `cat:${g.id}`, b: id, kind: "spoke", d: curve(nodes.get(`cat:${g.id}`)!, leaf), key: `${g.id}>${id}`, i: e++ });
     }
   }
   for (const [x, y] of BUILT_ON) {
     const a = nodes.get(`t:${x.toLowerCase()}`);
     const b = nodes.get(`t:${y.toLowerCase()}`);
-    if (a && b) edges.push({ a: a.id, b: b.id, kind: "built", d: line(a, b), key: `${a.id}>${b.id}`, i: e++ });
+    if (a && b) edges.push({ a: a.id, b: b.id, kind: "built", d: curve(a, b), key: `${a.id}>${b.id}`, i: e++ });
   }
   for (const [x, y] of cfg.flow) {
     const a = nodes.get(`cat:${x}`);
@@ -223,7 +230,7 @@ function Graph({ variant, className }: { variant: Variant; className?: string })
     } else setTo(id);
   };
 
-  let caption = "Hover or tap a node to run BFS from it · pick a second node for the shortest path";
+  let caption = "Hover or tap any node to run BFS from it. Pick a second one for the shortest path.";
   if (mode === "bfs") caption = `BFS from ${label(source!)} · reached ${run!.visited} of ${g.nodes.length} nodes · ${run!.depth} hops deep${from ? " · pick a second node for the shortest path" : ""}`;
   if (mode === "path") caption = path ? `Shortest path · ${path.map(label).join(" → ")} · ${path.length - 1} hops` : `No path from ${label(from!)} to ${label(target!)}`;
 
@@ -242,13 +249,27 @@ function Graph({ variant, className }: { variant: Variant; className?: string })
           }
         }}
       >
+        <defs>
+          <radialGradient id={`sg-halo-${variant}`}>
+            <stop offset="0%" stopColor="#fff" stopOpacity="0.07" />
+            <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {g.nodes
+          .filter((n) => n.kind === "cat")
+          .map((n) => (
+            <g key={`halo-${n.id}`} style={{ pointerEvents: "none" }}>
+              <ellipse cx={n.x} cy={n.y} rx={RX + 70} ry={RY + 60} fill={`url(#sg-halo-${variant})`} />
+              <ellipse cx={n.x} cy={n.y} rx={RX} ry={RY} fill="none" stroke="var(--color-rule-strong)" strokeDasharray="2 7" opacity={mode === "idle" ? 0.7 : 0.2} style={{ transition: "opacity .3s" }} />
+            </g>
+          ))}
         {g.edges.map((ed) => {
           const base: Base =
             ed.kind === "built"
-              ? { stroke: "var(--color-mint)", opacity: 0.55, width: 1.4 }
+              ? { stroke: "var(--color-mint)", opacity: 0.7, width: 1.4 }
               : ed.kind === "flow"
-                ? { stroke: "var(--color-signal)", opacity: 0.3, width: 1.4 }
-                : { stroke: "var(--color-rule-strong)", opacity: 1, width: 1 };
+                ? { stroke: "var(--color-signal)", opacity: 0.18, width: 1.2 }
+                : { stroke: "rgba(255,255,255,0.22)", opacity: 1, width: 1 };
           const v = edgeView(ed, base);
           return (
             <path
@@ -270,6 +291,11 @@ function Graph({ variant, className }: { variant: Variant; className?: string })
             />
           );
         })}
+        {g.edges
+          .filter((ed) => ed.kind === "flow")
+          .map((ed) => (
+            <path key={`flow-${ed.key}`} d={ed.d} fill="none" className="sg-flow" stroke="var(--color-bone)" strokeWidth={1.4} strokeDasharray="3 9" strokeLinecap="round" style={{ opacity: mode === "idle" ? 0.45 : 0, transition: "opacity .3s", pointerEvents: "none" }} />
+          ))}
         {g.nodes.map((n) => {
           const v = nodeView(n.id);
           const cat = n.kind === "cat";
@@ -281,34 +307,53 @@ function Graph({ variant, className }: { variant: Variant; className?: string })
                 onClick={() => click(n.id)}
                 style={{ opacity: v.o, transition: `opacity .3s ease ${v.d}ms`, cursor: "pointer" }}
               >
+                {cat && <rect x={-n.w / 2 - 5} y={-n.h / 2 - 5} width={n.w + 10} height={n.h + 10} rx={n.h / 2 + 5} fill="none" stroke="rgba(255,255,255,0.08)" />}
                 <rect
                   x={-n.w / 2}
                   y={-n.h / 2}
                   width={n.w}
                   height={n.h}
                   rx={n.h / 2}
-                  fill={cat ? "var(--color-graphite)" : "var(--color-carbon)"}
-                  stroke={v.lit || n.id === from ? "var(--color-mint)" : cat ? "var(--color-signal)" : "var(--color-rule-strong)"}
-                  strokeWidth={cat || v.lit ? 1.5 : 1}
+                  fill={cat ? "var(--color-bone)" : "#121214"}
+                  stroke={v.lit || n.id === from ? "var(--color-mint)" : cat ? "transparent" : "rgba(255,255,255,0.14)"}
+                  strokeWidth={v.lit || n.id === from ? 2 : 1}
                   style={{ transition: `stroke .3s ease ${v.d}ms` }}
                 />
-                <text
-                  textAnchor="middle"
-                  y={cat ? 5 : 4.5}
-                  fill={cat ? "var(--color-mint)" : "var(--color-bone)"}
-                  className={cat ? "font-mono text-[13px] font-medium" : "font-mono text-[12px]"}
-                  style={{ pointerEvents: "none" }}
-                >
-                  {n.label}
-                </text>
+                {cat ? (
+                  <>
+                    <text textAnchor="middle" x={-12} y={5} fill="var(--color-ink)" className="font-sans text-[14px] font-semibold" style={{ pointerEvents: "none", letterSpacing: "-0.01em" }}>
+                      {n.label}
+                    </text>
+                    <circle cx={n.w / 2 - 19} cy={0} r={11} fill="var(--color-ink)" />
+                    <text textAnchor="middle" x={n.w / 2 - 19} y={4} fill="var(--color-bone)" className="font-mono text-[11px] font-semibold" style={{ pointerEvents: "none" }}>
+                      {n.count}
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <circle cx={-n.w / 2 + 14} cy={0} r={3} fill={v.lit || mode !== "idle" && v.o >= 0.8 ? "var(--color-mint)" : "var(--color-smoke)"} style={{ transition: `fill .3s ease ${v.d}ms` }} />
+                    <text textAnchor="middle" x={6} y={4.5} fill="var(--color-bone)" className="font-sans text-[12.5px] font-medium" style={{ pointerEvents: "none" }}>
+                      {n.label}
+                    </text>
+                  </>
+                )}
               </g>
             </g>
           );
         })}
       </svg>
-      <p aria-hidden className={cn("mt-3 min-h-[2.5rem] font-mono text-[0.6875rem] leading-relaxed tracking-[0.02em]", mode === "idle" ? "text-smoke" : "text-mint")}>
-        {caption}
-      </p>
+      <div aria-hidden className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-white/[0.025] px-4 py-3">
+        <p className="flex min-h-[1.25rem] items-center gap-2.5 text-[0.8125rem] leading-snug">
+          <span className={cn("shrink-0 rounded-full px-2 py-0.5 font-mono text-[0.625rem] font-semibold uppercase tracking-[0.12em]", mode === "idle" ? "bg-white/[0.06] text-smoke" : "bg-mint/15 text-mint")}>
+            {mode === "idle" ? "Idle" : mode === "bfs" ? "BFS" : "Path"}
+          </span>
+          <span className={mode === "idle" ? "text-ash" : "text-bone"}>{caption}</span>
+        </p>
+        <span className="hidden gap-2 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-smoke xl:flex">
+          <span className="rounded-md border border-rule px-2 py-1">Hover · BFS</span>
+          <span className="rounded-md border border-rule px-2 py-1">Click two · Path</span>
+        </span>
+      </div>
     </div>
   );
 }

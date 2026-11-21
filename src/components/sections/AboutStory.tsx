@@ -1,42 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { animate, m, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { animate, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { about, experience, person, projects, skills, socials } from "@/data/portfolio";
 import type { GitHubProfile } from "@/lib/github";
 import { useLocalTime } from "@/hooks/useLocalTime";
-import { RevealLines } from "@/components/ui/Reveal";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { reveal } from "@/lib/reveal";
-import { pad } from "@/lib/utils";
 import portrait from "@/assets/zahed-portrait.webp";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-/** Word-by-word statement reveal — wraps naturally, never stacks letters. */
-function Statement({ text }: { text: string }) {
-  const reduce = useReducedMotion();
-  const words = text.split(" ");
-  return (
-    <span aria-hidden>
-      {words.map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom">
-          <m.span
-            className="inline-block"
-            initial={{ y: reduce ? "0%" : "110%" }}
-            whileInView={{ y: "0%" }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            transition={{ duration: 0.6, ease: EASE, delay: 0.03 + i * 0.035 }}
-          >
-            {w}
-            {i < words.length - 1 ? " " : ""}
-          </m.span>
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /** Count-up stat that settles on its final value with reduced motion. */
 function Counter({ to }: { to: number }) {
@@ -68,8 +42,8 @@ function Counter({ to }: { to: number }) {
 }
 
 /**
- * About as an editorial dossier: one sticky identity rail, everything else
- * flows as typography — no card grid, no boxes, no pinning.
+ * About as a bento of cards: a profile card on the left, scope / belief /
+ * what-I-build / numbers on the right.
  */
 export function AboutStory({ profile }: { profile?: GitHubProfile | null }) {
   const time = useLocalTime(person.timezone);
@@ -78,170 +52,140 @@ export function AboutStory({ profile }: { profile?: GitHubProfile | null }) {
 
   const stats = [
     { value: new Date().getFullYear() - 2024 + 1, label: "Years shipping" },
-    { value: skills.length, label: "Disciplines" },
+    { value: projects.length, label: "Projects" },
     { value: new Set(skills.flatMap((g) => g.items.map((t) => t.toLowerCase()))).size, label: "Technologies" },
-    { value: about.builds.length, label: "Things I build" },
+    { value: skills.length, label: "Disciplines" },
+  ];
+
+  const rows: [string, ReactNode][] = [
+    ["Based in", person.location],
+    ["Local time", <span key="t" className="font-mono tabular-nums" suppressHydrationWarning>{time || "--:--"}</span>],
+    ["Now", `${experience[0].role} · ${experience[0].org}`],
   ];
 
   return (
-    <section aria-labelledby="about-me-title" className="relative py-12 md:py-24">
+    <section id="about-me" aria-labelledby="about-me-title" className="section-y relative">
       <div className="shell">
-        <RevealLines
-          id="about-me-title"
-          lines={["About", "me"]}
-          className="display text-[clamp(2.25rem,7vw,7.5rem)] [--wdth:76]"
-        />
+        <div {...reveal(0)} className="mb-11">
+          <p className="eyebrow-pill mb-5">About me</p>
+          <h2 id="about-me-title" className="display t-section max-w-[18ch] [--wdth:80]">
+            {role} <span className="grad-text">{scope.text}</span>
+          </h2>
+        </div>
 
-        <h3 {...reveal(1)} className="display mt-8 max-w-[20ch] text-[clamp(1.5rem,3.4vw,2.75rem)] normal-case leading-[1.05] tracking-[-0.01em] [--wdth:100]">
-          <span className="sr-only">{role} {scope.text}</span>
-          <Statement text={`${role} — ${scope.text}`} />
-        </h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {/* profile: one wide card, photo beside the details */}
+          <aside
+            aria-label="Profile"
+            {...reveal(0)}
+            className="surface grid grid-cols-1 gap-3 rounded-[28px] border border-rule p-3 sm:grid-cols-[220px_1fr] md:col-span-2 md:grid-cols-[260px_1fr] lg:col-span-3"
+          >
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] sm:aspect-auto sm:min-h-[300px]">
+              {profile ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.avatarUrl}
+                  alt={`GitHub avatar of ${profile.name ?? profile.username}`}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <Image
+                  src={portrait}
+                  alt={`Portrait of ${person.name}`}
+                  fill
+                  sizes="(min-width: 640px) 260px, 100vw"
+                  className="object-cover object-top"
+                />
+              )}
+              {person.available && (
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-ink/70 px-3 py-1.5 text-xs text-mint backdrop-blur-sm">
+                  <StatusDot />
+                  Open to work
+                </span>
+              )}
+            </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-20 md:grid-cols-12 md:gap-x-6">
-          {/* identity rail */}
-          <aside aria-label="Identity" className="md:col-span-4">
-            <div className="md:sticky md:top-28">
-              <div {...reveal(0)} className="overflow-hidden rounded-3xl border border-rule bg-graphite/70">
-                <div className="relative aspect-square w-full">
-                  {profile ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={profile.avatarUrl}
-                      alt={`GitHub avatar of ${profile.name ?? profile.username}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <Image
-                      src={portrait}
-                      alt={`Portrait of ${person.name}`}
-                      sizes="(min-width: 768px) 33vw, 100vw"
-                      className="h-full w-full object-cover object-top"
-                    />
-                  )}
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
-                    <div>
-                      <p className="display text-2xl text-bone [--wdth:104]">{profile?.name ?? person.name}</p>
-                      <p className="mt-0.5 text-sm text-bone/70">{profile ? `@${profile.username}` : person.role}</p>
-                    </div>
-                    {person.available && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/40 bg-ink/60 px-3 py-1.5 text-[0.6875rem] text-mint backdrop-blur-sm">
-                        <StatusDot />
-                        Open
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {profile?.bio && (
-                <p {...reveal(0)} className="mt-5 border-l-2 border-signal pl-4 text-[0.9375rem] leading-relaxed text-bone/85">
-                  {profile.bio}
+            <div className="flex flex-col justify-between gap-6 p-3 md:p-5">
+              <div>
+                <p className="text-[clamp(1.5rem,2.6vw,2rem)] font-semibold tracking-[-0.03em] text-bone">
+                  {profile?.name ?? person.name}
                 </p>
-              )}
-
-              {profile && (
-                <div {...reveal(1)} className="mt-5 grid grid-cols-3 gap-2 text-center">
-                  {[
-                    { v: profile.followers, l: "Followers" },
-                    { v: profile.following, l: "Following" },
-                    { v: profile.publicRepos, l: "Repos" },
-                  ].map((s) => (
-                    <div key={s.l} className="rounded-2xl border border-rule bg-graphite/70 px-2 py-3">
-                      <p className="display text-xl text-bone tabular-nums [--wdth:70]">{s.v.toLocaleString("en")}</p>
-                      <p className="mt-0.5 font-mono text-[0.5625rem] uppercase tracking-[0.12em] text-smoke">{s.l}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <dl {...reveal(1)} className="mt-6 space-y-4 text-sm">
-                <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-4">
-                  <dt className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-smoke">Based in</dt>
-                  <dd className="text-right text-bone">{person.location}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-4">
-                  <dt className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-smoke">Local time</dt>
-                  <dd className="font-mono tabular-nums text-bone" suppressHydrationWarning>{time || "--:--"}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-4">
-                  <dt className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-smoke">Now</dt>
-                  <dd className="text-right text-bone">{experience[0].role} · {experience[0].org}</dd>
-                </div>
-                {github && (
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-smoke">GitHub</dt>
-                    <dd>
-                      <a href={github.href} target="_blank" rel="noopener noreferrer" className="link-line text-bone">
-                        {github.handle}
-                        <span className="sr-only">(opens in a new tab)</span>
-                      </a>
-                    </dd>
+                <p className="text-sm text-ash">{profile ? `@${profile.username}` : person.role}</p>
+                {profile?.bio && <p className="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-ash">{profile.bio}</p>}
+              </div>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {rows.map(([k, v]) => (
+                  <div key={k} className="rounded-2xl border border-rule bg-white/[0.02] px-4 py-3">
+                    <dt className="text-xs text-smoke">{k}</dt>
+                    <dd className="mt-0.5 text-sm text-bone">{v}</dd>
                   </div>
-                )}
+                ))}
               </dl>
+              {github && (
+                <a
+                  href={github.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost w-fit !text-sm"
+                >
+                  {github.handle} on GitHub
+                  {profile && <span className="text-ash">· {profile.publicRepos} repos</span>}
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
             </div>
           </aside>
 
-          {/* flowing story */}
-          <div className="md:col-span-7 md:col-start-6">
-            <div {...reveal(0)}>
-              <p className="eyebrow">Scope</p>
-              <p className="mt-4 text-xl leading-relaxed text-bone/90 md:text-2xl">
-                {scope.chain.map((s, k) => (
-                  <span key={s}>
-                    {k > 0 && <span aria-hidden className="mx-2 text-signal">→</span>}
-                    {s}
-                  </span>
-                ))}
-              </p>
-            </div>
-
-            <figure {...reveal(1)} className="mt-14 border-l-2 border-signal pl-6 md:mt-20">
-              <blockquote className="display text-[clamp(1.5rem,3vw,2.25rem)] normal-case leading-tight [--wdth:96]">
-                “{care.unseen}. {care.felt}.”
-              </blockquote>
-              <figcaption className="mt-3 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-smoke">
-                {care.text}
-              </figcaption>
-            </figure>
-
-            <div {...reveal(2)} className="mt-10 md:mt-12">
-              <p className="eyebrow">What I build</p>
-              <ol className="mt-2">
-                {about.builds.map((b, k) => (
-                  <li
-                    key={b}
-                    className="group flex items-baseline gap-5 border-b border-rule py-4 transition-colors duration-300 first:border-t hover:border-rule-strong"
-                  >
-                    <span className="font-mono text-xs tabular-nums text-smoke transition-colors duration-300 group-hover:text-signal">
-                      {pad(k + 1)}
-                    </span>
-                    <span className="display text-[clamp(1.125rem,2.4vw,1.5rem)] [--wdth:100] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
-                      {b}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <dl {...reveal(3)} className="mt-14 grid grid-cols-2 gap-y-8 sm:grid-cols-4 md:mt-20">
-              {stats.map((s) => (
-                <div key={s.label} className="border-l border-rule pl-5 first:border-l-0 first:pl-0 sm:[&:nth-child(3)]:border-l sm:[&:nth-child(3)]:pl-5">
-                  <dd className="display text-[clamp(2rem,4vw,3rem)] text-bone [--wdth:70]">
-                    <Counter to={s.value} />
-                  </dd>
-                  <dt className="mt-1 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-smoke">{s.label}</dt>
-                </div>
+          {/* scope */}
+          <div {...reveal(1)} className="surface flex flex-col rounded-[28px] border border-rule p-6 md:p-7">
+            <p className="text-[0.65625rem] font-semibold uppercase tracking-[0.16em] text-ash">How far I go</p>
+            <ol className="mt-5 space-y-2">
+              {scope.chain.map((c, k) => (
+                <li key={c} className="flex items-center gap-3">
+                  <span className="grid size-7 place-items-center rounded-full border border-rule-strong font-mono text-[0.625rem] text-ash">{k + 1}</span>
+                  <span className="text-[0.9875rem] text-bone">{c}</span>
+                </li>
               ))}
-            </dl>
-
-            <p {...reveal(4)} className="mt-10 text-sm text-ash">
-              {person.availability} — Selected work:{" "}
-              {projects.length > 1 ? `${projects.length} projects below` : <span className="text-bone">{projects[0].title}</span>}.
+            </ol>
+            <p className="mt-auto pt-5 text-sm leading-relaxed text-ash">
+              I like owning a feature from the table it lives in to the button that triggers it.
             </p>
           </div>
+
+          {/* belief */}
+          <figure {...reveal(2)} className="flex flex-col justify-between rounded-[28px] border border-rule-strong bg-[radial-gradient(at_30%_0,#26262b,#070708_75%)] p-6 md:p-7">
+            <p className="text-[0.65625rem] font-semibold uppercase tracking-[0.16em] text-ash">What I care about</p>
+            <blockquote className="mt-6 text-[clamp(1.35rem,2.2vw,1.65rem)] font-semibold leading-snug tracking-[-0.03em] text-bone">
+              “{care.unseen}. <span className="grad-text">{care.felt}.</span>”
+            </blockquote>
+            <figcaption className="mt-5 text-sm text-ash">{care.text}</figcaption>
+          </figure>
+
+          {/* what I build */}
+          <div {...reveal(3)} className="surface rounded-[28px] border border-rule p-6 md:col-span-2 md:p-7 lg:col-span-1">
+            <p className="text-[0.65625rem] font-semibold uppercase tracking-[0.16em] text-ash">What I build</p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {about.builds.map((b) => (
+                <li key={b} className="rounded-full border border-rule-strong bg-white/[0.03] px-3.5 py-1.5 text-sm text-bone">
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* numbers */}
+          <dl {...reveal(4)} className="grid grid-cols-2 gap-4 md:col-span-2 sm:grid-cols-4 lg:col-span-3">
+            {stats.map((st) => (
+              <div key={st.label} className="rounded-2xl border border-rule bg-[#0e0e0f] px-5 py-4">
+                <dd className="text-[clamp(1.8rem,3vw,2.4rem)] font-bold tracking-[-0.04em] text-bone">
+                  <Counter to={st.value} />
+                  <span className="text-smoke">+</span>
+                </dd>
+                <dt className="text-xs text-ash">{st.label}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>

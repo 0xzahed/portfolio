@@ -77,7 +77,7 @@ export function ProjectSection({ project, index, total }: { project: Project; in
     <article
       ref={ref}
       aria-labelledby={`project-${project.slug}`}
-      className="group/card relative border-t border-rule pb-20 pt-6 md:pb-28"
+      className="group/card relative border-t border-rule pb-16 pt-6 md:pb-22"
     >
       <div {...reveal(0)} className="grid grid-cols-2 gap-x-6 text-[0.75rem] uppercase tracking-[0.12em] text-ash md:grid-cols-12">
         <p className="flex items-center gap-3 md:col-span-3">
@@ -101,7 +101,7 @@ export function ProjectSection({ project, index, total }: { project: Project; in
       <h3 id={`project-${project.slug}`} {...reveal(1)} className="mt-6 md:mt-8">
         <Link
           href={href}
-          className={cn("display block text-[clamp(2.25rem,7vw,7.5rem)] transition-[font-variation-settings,color] duration-1000 ease-[var(--ease-out-expo)] hover:text-mint", flip && "md:text-right")}
+          className={cn("display t-project block transition-[font-variation-settings,color] duration-1000 ease-[var(--ease-out-expo)] hover:text-mint", flip && "md:text-right")}
           style={{ ["--wdth" as string]: hover ? 108 : 96 }}
           data-cursor="view"
           data-cursor-label="Open"
@@ -118,19 +118,19 @@ export function ProjectSection({ project, index, total }: { project: Project; in
           )}
         >
           <div {...reveal(2)}>
-            <p className="max-w-[44ch] text-[0.9375rem] leading-relaxed text-bone/90 md:text-base">{project.summary}</p>
+            <p className="max-w-[44ch] t-lead leading-relaxed text-bone/90">{project.summary}</p>
             <p className="mt-4 text-[0.8125rem] text-ash">{project.role}</p>
           </div>
           <div>
             <h4 className="sr-only">Technology</h4>
-            <ul {...reveal(3)} className="flex flex-wrap gap-1.5 border-t border-rule pt-5 font-mono text-[0.625rem] uppercase tracking-[0.06em] text-ash">
+            <ul {...reveal(3)} className="flex flex-wrap gap-1.5 border-t border-rule pt-5 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-ash">
               {project.technologies.map((t) => (
-                <li key={t} className="rounded-full border border-rule px-2.5 py-1 transition-colors duration-300 group-hover/card:border-rule-strong group-hover/card:text-bone/80">
+                <li key={t} className="rounded-full border border-rule px-3 py-1.5 transition-colors duration-300 group-hover/card:border-rule-strong group-hover/card:text-bone/80">
                   {t}
                 </li>
               ))}
             </ul>
-            <div {...reveal(4)} className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-[0.8125rem]">
+            <div {...reveal(4)} className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-[0.9375rem] font-medium">
               <Link href={href} className="group inline-flex items-center gap-2 text-bone">
                 <span className="link-line">View project</span>
               </Link>
@@ -165,7 +165,7 @@ export function ProjectSection({ project, index, total }: { project: Project; in
             <m.div
               style={{ clipPath: small ? "none" : clipPath }}
               className={cn(
-                "reveal-media relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-rule bg-graphite/60 shadow-[0_0_0_0_rgba(170,183,183,0)] transition-[border-color,box-shadow] duration-700 ease-[var(--ease-out-expo)] group-hover/card:border-signal/40 group-hover/card:shadow-[0_30px_80px_-30px_rgba(170,183,183,0.35)] sm:aspect-[16/10] max-md:transition-[opacity,translate,scale,border-color] max-md:duration-[900ms] max-md:ease-[cubic-bezier(0.22,1,0.36,1)]",
+                "reveal-media relative aspect-[4/3] w-full overflow-hidden rounded-[28px] border border-rule bg-graphite/60 shadow-[0_0_0_0_rgba(170,183,183,0)] transition-[border-color,box-shadow] duration-700 ease-[var(--ease-out-expo)] group-hover/card:border-signal/40 group-hover/card:shadow-[0_30px_80px_-30px_rgba(170,183,183,0.35)] sm:aspect-[16/10] max-md:transition-[opacity,translate,scale,border-color] max-md:duration-[900ms] max-md:ease-[cubic-bezier(0.22,1,0.36,1)]",
                 revealed ? "max-md:translate-y-0 max-md:scale-100 max-md:opacity-100" : "max-md:translate-y-10 max-md:scale-[0.95] max-md:opacity-0",
               )}
             >

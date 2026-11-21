@@ -13,14 +13,14 @@ const TRACK = [
 export function CurrentlyBuilding() {
   const updated = new Date(cb.updated + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return (
-    <section aria-label="Currently building" className="relative border-t border-rule py-12 md:py-24">
+    <section aria-label="Currently building" className="section-y relative">
       <div className="shell">
-        <div {...reveal(0)} className="overflow-hidden rounded-3xl border border-rule bg-graphite/70">
+        <div {...reveal(0)} className="overflow-hidden rounded-[32px] border border-rule-strong bg-[radial-gradient(at_50%_0,#1a1a1d,#070708_70%)]">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="border-b border-rule p-6 md:p-10 lg:col-span-7 lg:border-b-0 lg:border-r">
+            <div className="border-b border-rule p-7 md:p-12 lg:col-span-7 lg:border-b-0 lg:border-r">
               <RevealLines
-                lines={["Currently", "building."]}
-                className="display text-[clamp(2rem,4.5vw,4.5rem)] [--wdth:84]"
+                lines={["Currently", <span key="b" className="grad-text">building.</span>]}
+                className="display t-section [--wdth:84]"
               />
               <p className="mt-4 inline-flex w-fit items-center gap-2.5 rounded-full border border-signal/40 px-3.5 py-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-mint">
                 <StatusDot />
@@ -31,7 +31,7 @@ export function CurrentlyBuilding() {
                 {cb.stage} · Updated <time dateTime={cb.updated}>{updated}</time>
               </p>
             </div>
-            <div className="flex flex-col justify-center gap-8 p-6 md:p-10 lg:col-span-5">
+            <div className="flex flex-col justify-center gap-8 p-7 md:p-12 lg:col-span-5">
               <div>
                 <p className="eyebrow mb-5">Progress</p>
                 <ol className="space-y-0">
