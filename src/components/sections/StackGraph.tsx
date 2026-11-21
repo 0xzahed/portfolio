@@ -363,7 +363,27 @@ export function StackGraph() {
   return (
     <>
       <Graph variant="wide" className="stack-graph mx-auto hidden max-w-[1250px] lg:block" />
-      <Graph variant="stack" className="sg-static mx-auto max-w-[440px] lg:hidden" />
+      {/* Below lg the graph would be a very tall column, so each area becomes a compact card. */}
+      <ul aria-hidden className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+        {skills
+          .filter((g) => ANGLES[g.id])
+          .map((g) => (
+            <li key={g.id} className="rounded-[20px] border border-rule bg-[#0f0f11] p-4">
+              <p className="flex items-center justify-between">
+                <span className="rounded-full bg-bone px-3 py-1 text-sm font-semibold text-ink">{g.label}</span>
+                <span className="font-mono text-[0.6875rem] tabular-nums text-smoke">{g.items.length} tools</span>
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-1.5">
+                {g.items.map((t) => (
+                  <li key={t} className="flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#121214] px-2.5 py-1 text-xs font-medium text-bone">
+                    <i className="size-1 rounded-full bg-smoke" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+      </ul>
     </>
   );
 }

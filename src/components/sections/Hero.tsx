@@ -43,13 +43,13 @@ export function Hero() {
     >
       <m.div
         style={{ opacity: fade }}
-        className="shell relative flex flex-1 flex-col justify-end lg:static pb-8 pt-[calc(var(--nav-h)+3rem)] md:pb-10"
+        className="shell relative flex flex-1 flex-col justify-end lg:static pb-8 pt-[calc(var(--nav-h)+1.5rem)] md:pb-10 md:pt-[calc(var(--nav-h)+3rem)]"
       >
         <div className="relative lg:static">
           {/* Phones: sits in the empty space above the headline. Desktop: stands on the rule, right of the type. */}
           <m.div
             aria-hidden
-            className="pointer-events-none relative -mb-[4svh] ml-auto aspect-[433/692] h-[42svh] md:h-[40svh] lg:absolute lg:bottom-0 lg:right-[max(var(--gutter),calc((100%-var(--shell-max))/2))] lg:mb-0 lg:h-[min(80svh,760px)]"
+            className="pointer-events-none relative -mb-[6svh] mr-auto aspect-[433/692] h-[34svh] sm:ml-auto sm:mr-0 md:h-[40svh] lg:absolute lg:bottom-0 lg:right-[max(var(--gutter),calc((100%-var(--shell-max))/2))] lg:mb-0 lg:h-[min(80svh,760px)]"
             initial={{ opacity: 0, transform: reduce ? "none" : "translateY(40px)" }}
             animate={ready ? { opacity: 1, transform: "translateY(0px)" } : { opacity: 0, transform: reduce ? "none" : "translateY(40px)" }}
             transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.3 }}
@@ -63,7 +63,7 @@ export function Hero() {
           </m.div>
 
         <m.p
-          className="js-reveal eyebrow-pill relative z-10 mb-6 md:mb-8"
+          className="js-reveal eyebrow-pill relative z-10 mb-5 md:mb-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: ready ? 1 : 0 }}
           transition={{ duration: 0.8, delay: 0.05 }}
@@ -104,7 +104,7 @@ export function Hero() {
         </div>
 
         <m.div
-          className="js-reveal relative z-10 mt-8 grid grid-cols-1 md:mt-10 md:grid-cols-12 md:gap-x-6"
+          className="js-reveal relative z-10 mt-6 grid grid-cols-1 md:mt-10 md:grid-cols-12 md:gap-x-6"
           initial={false}
           animate={{ transform: ready ? "translateY(0px)" : "translateY(24px)" }}
           transition={{ duration: 0.85, ease: EASE_OUT, delay: 0.7 }}
@@ -112,7 +112,7 @@ export function Hero() {
           <div className="md:col-span-7 lg:col-span-6">
             <p className="t-lead max-w-[46ch] leading-relaxed text-ash">{person.intro}</p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-7">
               <Magnetic>
                 <a
                   href="#work"
@@ -139,18 +139,18 @@ export function Hero() {
               </Magnetic>
             </div>
 
-            <dl className="mt-9 flex flex-wrap divide-x divide-rule rounded-2xl border border-rule bg-white/[0.02] backdrop-blur-sm sm:inline-flex">
+            <dl className="mt-7 grid grid-cols-3 divide-x divide-rule md:mt-9 sm:flex sm:flex-wrap rounded-2xl border border-rule bg-white/[0.02] backdrop-blur-sm sm:inline-flex">
               {[
                 ["Years building", `${new Date().getFullYear() - 2024 + 1}+`],
                 ["Projects shipped", String(projects.length)],
               ].map(([k, v]) => (
-                <div key={k} className="flex flex-col-reverse px-5 py-3">
+                <div key={k} className="flex flex-col-reverse px-3.5 py-3 sm:px-5">
                   <dt className="text-xs text-ash">{k}</dt>
                   <dd className="text-xl font-bold tracking-[-0.03em] text-bone">{v}</dd>
                 </div>
               ))}
-              <div className="flex flex-col-reverse px-5 py-3">
-                <dt className="text-xs text-ash">{person.location}</dt>
+              <div className="flex min-w-0 flex-col-reverse px-3.5 py-3 sm:px-5">
+                <dt className="truncate text-xs text-ash">{person.location}</dt>
                 <dd className="font-mono text-xl font-semibold tabular-nums tracking-[-0.02em] text-bone" suppressHydrationWarning>
                   {time || "--:--"}
                 </dd>

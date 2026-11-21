@@ -40,13 +40,13 @@ export function Experience() {
 
         <ol className="relative lg:col-span-7">
           {/* the rail */}
-          <span aria-hidden className="absolute bottom-6 left-[1.4rem] top-6 w-px bg-gradient-to-b from-rule-strong via-rule-strong to-transparent" />
+          <span aria-hidden className="absolute bottom-6 left-[1.125rem] top-6 w-px md:left-[1.375rem] bg-gradient-to-b from-rule-strong via-rule-strong to-transparent" />
           {experience.map((item, k) => (
-            <li key={`${item.period}-${item.org}`} {...reveal(k + 1)} className="relative pb-5 pl-16 last:pb-0">
+            <li key={`${item.period}-${item.org}`} {...reveal(k + 1)} className="relative pb-4 pl-12 last:pb-0 md:pb-5 md:pl-16">
               <span
                 aria-hidden
                 className={cn(
-                  "absolute left-0 top-5 grid size-11 place-items-center rounded-full text-base font-bold text-white/90 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_-3px_6px_rgba(0,0,0,0.35),inset_0_2px_4px_rgba(255,255,255,0.2)] ring-[6px] ring-ink",
+                  "absolute left-0 top-5 grid size-9 place-items-center md:size-11 rounded-full text-base font-bold text-white/90 shadow-[0_6px_16px_rgba(0,0,0,0.6),inset_0_-3px_6px_rgba(0,0,0,0.35),inset_0_2px_4px_rgba(255,255,255,0.2)] ring-[6px] ring-ink",
                 )}
                 style={{ background: SEALS[k % SEALS.length] }}
               >
@@ -55,7 +55,7 @@ export function Experience() {
 
               <article
                 className={cn(
-                  "group rounded-[24px] border p-6 transition-[border-color,transform] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-white/25 md:p-7",
+                  "group rounded-[24px] border p-5 transition-[border-color,transform] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:border-white/25 sm:p-6 md:p-7",
                   k === 0 ? "border-rule-strong bg-[radial-gradient(at_15%_0,#25252a,#0b0b0c_70%)]" : "surface border-rule",
                 )}
               >

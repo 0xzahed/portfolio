@@ -36,7 +36,7 @@ export function Engineering() {
               </p>
             </div>
             {/* edge legend: what each kind of line means */}
-            <ul aria-hidden className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ash">
+            <ul aria-hidden className="hidden flex-wrap gap-x-5 gap-y-2 text-xs text-ash lg:flex">
               <li className="flex items-center gap-2">
                 <span className="h-px w-6 bg-white/30" /> Part of an area
               </li>
