@@ -8,10 +8,9 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { useLocalTime } from "@/hooks/useLocalTime";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { person, projects } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
 import portrait from "@/assets/zahed-portrait.webp";
 import { DitherPortrait } from "@/components/ui/DitherPortrait";
-import { Arrow } from "@/components/ui/Arrow";
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const HEADLINE = [
@@ -21,6 +20,7 @@ const HEADLINE = [
 ];
 
 export function Hero() {
+  const { person, projects } = useContent();
   const { ready } = useIntro();
   const reduce = useReducedMotion();
   // Re-flowing huge type every frame is the most expensive effect on the page,
@@ -122,7 +122,7 @@ export function Hero() {
                   }}
                   className="btn btn-primary"
                 >
-                  View my work <Arrow />
+                  View my work
                 </a>
               </Magnetic>
               <Magnetic>

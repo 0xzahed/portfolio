@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { projects, skills } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { Arrow } from "@/components/ui/Arrow";
 
@@ -51,13 +51,14 @@ function ProjectTile({ p }: { p: Project }) {
 }
 
 /** Shipped work: one framed card — the count on the left, projects and stack streaming on the right. */
-export function TechMarquee() {
+export async function TechMarquee() {
+  const { projects, skills } = await getContent();
   const stack = [...new Set(skills.filter((g) => g.id !== "dsa").flatMap((g) => g.items))];
   const live = projects.filter((p) => p.liveUrl).length;
   const half = Math.ceil(projects.length / 2);
 
   return (
-    <section aria-labelledby="shipped-title" className="relative py-12 md:py-16">
+    <section aria-labelledby="shipped-title" className="relative py-8 md:py-11">
       <div className="shell">
         <div className="surface grid grid-cols-1 overflow-hidden rounded-[32px] border border-rule lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-8 border-b border-rule p-6 md:p-8 lg:col-span-4 lg:border-b-0 lg:border-r">

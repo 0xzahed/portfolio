@@ -12,6 +12,9 @@ import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { person, site, socials } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
+import { ContentProvider } from "@/components/providers/ContentProvider";
+import { SiteOnly } from "@/components/layout/SiteOnly";
 import portrait from "@/assets/zahed-portrait.webp";
 
 // Self-hosted variable fonts (SIL OFL). Archivo carries both weight and width axes.
@@ -110,7 +113,8 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const content = await getContent();
   return (
     <html
       lang="en"
@@ -128,20 +132,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        <ContentProvider value={content}>
         <IntroProvider>
           <MotionProvider>
             <SmoothScroll>
-              <Preloader />
+              <SiteOnly>
+                <Preloader />
+              </SiteOnly>
               <SiteField />
               <ScrollProgress />
-              <Nav />
+              <SiteOnly>
+                <Nav />
+              </SiteOnly>
               <main id="main" className="relative">{children}</main>
-              <Footer />
+              <SiteOnly>
+                <Footer />
+              </SiteOnly>
               <Grain />
               <RevealObserver />
             </SmoothScroll>
           </MotionProvider>
         </IntroProvider>
+        </ContentProvider>
       </body>
     </html>
   );

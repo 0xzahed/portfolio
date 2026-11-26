@@ -2,7 +2,7 @@
 
 import { m, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
-import { about, skills } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
 import { Arrow } from "@/components/ui/Arrow";
 import { reveal } from "@/lib/reveal";
 import { cn, pad } from "@/lib/utils";
@@ -18,13 +18,14 @@ function ScrollWord({ word, range, progress }: { word: string; range: [number, n
 }
 
 export function About() {
+  const { about, skills } = useContent();
   const statementRef = useRef<HTMLHeadingElement>(null);
   const { scrollYProgress } = useScroll({ target: statementRef, offset: ["start 85%", "end 45%"] });
   const bento = skills.filter((g) => g.id !== "dsa").slice(0, 6);
   const words = about.statement.flatMap((line, li) => line.split(" ").map((w) => ({ w, li })));
 
   return (
-    <section id="about" aria-labelledby="about-title" className="relative pb-4 pt-16 md:pb-10 md:pt-22">
+    <section id="about" aria-labelledby="about-title" className="relative pb-2 pt-11 md:pb-6 md:pt-15">
       <div className="shell">
         <h2
           id="about-title"

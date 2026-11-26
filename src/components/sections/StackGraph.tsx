@@ -3,7 +3,8 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { reveal } from "@/lib/reveal";
-import { skills } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
+import type { SkillGroup } from "@/lib/types";
 
 /**
  * The whole tech stack as one graph, and the graph actually runs algorithms on itself.
@@ -79,7 +80,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 type N = { id: string; label: string; kind: "cat" | "leaf"; x: number; y: number; w: number; h: number; i: number; count?: number };
 type E = { a: string; b: string; kind: "spoke" | "built" | "flow"; d: string; key: string; i: number };
 
-function build(variant: Variant) {
+function build(variant: Variant, skills: SkillGroup[]) {
   const cfg = variant === "wide" ? WIDE : STACK;
   const nodes = new Map<string, N>();
   const edges: E[] = [];
@@ -168,7 +169,8 @@ const WAVE_MS = 130;
 const DIM = 0.15;
 
 function Graph({ variant, className }: { variant: Variant; className?: string }) {
-  const g = useMemo(() => build(variant), [variant]);
+  const { skills } = useContent();
+  const g = useMemo(() => build(variant, skills), [variant, skills]);
   const [hover, setHover] = useState<string | null>(null);
   const [from, setFrom] = useState<string | null>(null);
   const [to, setTo] = useState<string | null>(null);
@@ -360,6 +362,7 @@ function Graph({ variant, className }: { variant: Variant; className?: string })
 
 /** Wide graph from lg up; stacked column below (phones, tablets). */
 export function StackGraph() {
+  const { skills } = useContent();
   return (
     <>
       <Graph variant="wide" className="stack-graph mx-auto hidden max-w-[1250px] lg:block" />

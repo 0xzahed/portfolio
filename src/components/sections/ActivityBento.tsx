@@ -47,7 +47,7 @@ export function ActivityBento({
             rel="noopener noreferrer"
             className="btn btn-ghost !min-h-10 !px-4 !text-sm"
           >
-            @{username} <Arrow />
+            @{username}
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </div>

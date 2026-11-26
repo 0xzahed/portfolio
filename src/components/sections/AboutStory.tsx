@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { about, experience, person, projects, skills, socials } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
 import type { GitHubProfile } from "@/lib/github";
 import { useLocalTime } from "@/hooks/useLocalTime";
 import { StatusDot } from "@/components/ui/StatusDot";
@@ -46,6 +46,7 @@ function Counter({ to }: { to: number }) {
  * what-I-build / numbers on the right.
  */
 export function AboutStory({ profile }: { profile?: GitHubProfile | null }) {
+  const { about, experience, person, projects, skills, socials } = useContent();
   const time = useLocalTime(person.timezone);
   const { role, scope, care } = about.story;
   const github = socials.find((s) => s.label === "GitHub");

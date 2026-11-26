@@ -1,5 +1,7 @@
 import { getGitHubActivity } from "@/lib/github";
-import { github, projects } from "@/data/portfolio";
+import { github } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
+import type { Project } from "@/lib/types";
 import { ActivityBento } from "./ActivityBento";
 import { reveal } from "@/lib/reveal";
 
@@ -21,7 +23,7 @@ function EmptyGrid() {
   );
 }
 
-function stackFrequency(): [string, number][] {
+function stackFrequency(projects: Project[]): [string, number][] {
   const map = new Map<string, number>();
   for (const p of projects)
     for (const t of p.technologies) {
@@ -66,7 +68,7 @@ export async function Activity() {
     );
   }
 
-  const languages: [string, number][] = data.languages.length ? data.languages.map((l) => [l.name, l.share]) : stackFrequency();
+  const languages: [string, number][] = data.languages.length ? data.languages.map((l) => [l.name, l.share]) : stackFrequency((await getContent()).projects);
 
   return (
     <section aria-labelledby="activity-title" className="section-y relative">

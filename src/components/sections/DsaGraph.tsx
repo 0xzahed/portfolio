@@ -1,4 +1,4 @@
-import { skills } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
 
 /**
  * DSA as two readable rows instead of a hub graph:
@@ -25,7 +25,8 @@ const ALGORITHMS: Record<string, string> = {
   Recursion: "Base case + step",
 };
 
-export function DsaGraph() {
+export async function DsaGraph() {
+  const { skills } = await getContent();
   const items = skills.find((s) => s.id === "dsa")?.items ?? [];
   const structures = items.filter((t) => t in STRUCTURES);
   const algorithms = items.filter((t) => !(t in STRUCTURES) && t !== "Big-O");

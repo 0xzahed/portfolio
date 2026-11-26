@@ -1,4 +1,4 @@
-import { about } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
 import { reveal } from "@/lib/reveal";
 import { cn, pad } from "@/lib/utils";
 
@@ -11,7 +11,8 @@ function Check() {
 }
 
 /** How I work: four step cards in a row, joined by a rail, each with its checklist. */
-export function Process() {
+export async function Process() {
+  const { about } = await getContent();
   const steps = about.process;
   return (
     <section id="process" aria-labelledby="process-title" className="section-y relative">

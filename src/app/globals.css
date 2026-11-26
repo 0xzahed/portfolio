@@ -116,8 +116,8 @@
   .t-lead { font-size: clamp(1.0625rem, 1.3vw, 1.125rem); }
 
   /* Section rhythm: 64px phones, 88px desktop. */
-  .section-y { padding-block: 4rem; }
-  @media (min-width: 768px) { .section-y { padding-block: 5.5rem; } }
+  .section-y { padding-block: 2.75rem; }
+  @media (min-width: 768px) { .section-y { padding-block: 3.75rem; } }
 
   /* Cards: large 28px radius / 28px padding, small 16px radius / 20×22px. */
   .card {

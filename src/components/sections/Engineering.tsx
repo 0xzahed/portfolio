@@ -1,4 +1,4 @@
-import { skills } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
 import { BigOChart, DsaGraph } from "@/components/sections/DsaGraph";
 import { StackGraph } from "@/components/sections/StackGraph";
 import { reveal } from "@/lib/reveal";
@@ -6,7 +6,8 @@ import { reveal } from "@/lib/reveal";
 const SHOW_DSA = false;
 
 /** The stack as one interactive graph card, then DSA as a split card: notes left, graph right. */
-export function Engineering() {
+export async function Engineering() {
+  const { skills } = await getContent();
   const rest = skills.filter((g) => g.id !== "dsa");
   const dsa = skills.find((g) => g.id === "dsa");
   const tools = new Set(rest.flatMap((g) => g.items)).size;

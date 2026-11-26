@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { projects } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
 import { WorkCard } from "@/components/projects/WorkCard";
 import { reveal } from "@/lib/reveal";
 
@@ -9,6 +9,7 @@ const INITIAL = 6;
 
 /** Home shows the first 6 projects in a two-column grid; the rest unfold behind a More button. */
 export function SelectedWork() {
+  const { projects } = useContent();
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? projects : projects.slice(0, INITIAL);
   const hidden = projects.length - INITIAL;

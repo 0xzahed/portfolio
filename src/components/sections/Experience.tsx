@@ -1,5 +1,4 @@
-import { education, experience } from "@/data/portfolio";
-import { Arrow } from "@/components/ui/Arrow";
+import { getContent } from "@/lib/content";
 import { reveal } from "@/lib/reveal";
 import { cn } from "@/lib/utils";
 
@@ -7,7 +6,8 @@ import { cn } from "@/lib/utils";
 const SEALS = ["#8f2f2b", "#4c3a86", "#8a4a22", "#1f5e52", "#3b4f7a"];
 
 /** Sticky intro + education on the left, a vertical timeline of roles on the right. */
-export function Experience() {
+export async function Experience() {
+  const { education, experience } = await getContent();
   return (
     <section id="experience" aria-labelledby="exp-title" className="section-y relative">
       <div className="shell grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
@@ -33,7 +33,7 @@ export function Experience() {
             </div>
 
             <a href="#contact" className="btn btn-ghost mt-6">
-              Work with me <Arrow />
+              Work with me
             </a>
           </div>
         </div>

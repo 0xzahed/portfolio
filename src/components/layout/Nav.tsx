@@ -6,15 +6,16 @@ import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react
 import { useEffect, useState, type MouseEvent } from "react";
 import { useIntro } from "@/components/providers/IntroProvider";
 import { useScrollTo } from "@/components/providers/SmoothScroll";
-import { Arrow } from "@/components/ui/Arrow";
 import { StatusDot } from "@/components/ui/StatusDot";
-import { navItems, person, socials } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
+import { navItems } from "@/data/portfolio";
 import { useLenis } from "lenis/react";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.77, 0, 0.175, 1] as const;
 
 export function Nav() {
+  const { person, socials } = useContent();
   const { ready } = useIntro();
   const pathname = usePathname();
   const scrollTo = useScrollTo();
@@ -103,7 +104,7 @@ export function Nav() {
               onClick={(e) => go(e, "#contact")}
               className="btn btn-primary hidden !min-h-10 !px-4 !text-sm md:inline-flex"
             >
-              Let&apos;s talk <Arrow className="size-3.5" />
+              Let&apos;s talk
             </Link>
             <button
               type="button"

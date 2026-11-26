@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects, person, site } from "@/data/portfolio";
+import { site } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
 import { ProjectMedia } from "@/components/projects/ProjectSection";
 import { RevealLines, Fade } from "@/components/ui/Reveal";
 import { Arrow } from "@/components/ui/Arrow";
 import { pad } from "@/lib/utils";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { projects } = await getContent();
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export const dynamicParams = false;
+// Projects added from the admin panel get their page rendered on first visit.
+export const dynamicParams = true;
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { projects, person } = await getContent();
   const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
   const url = `/work/${project.slug}`;
@@ -43,6 +47,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 
 export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
+  const { projects, person } = await getContent();
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
   const project = projects[index];
@@ -128,12 +133,12 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             <Fade className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
               {project.liveUrl && (
                 <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
-                  Visit live site <Arrow />
+                  Visit live site
                 </a>
               )}
               {project.githubUrl && (
                 <a href={project.githubUrl} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                  View source <Arrow />
+                  View source
                 </a>
               )}
               {!project.liveUrl && !project.githubUrl && (
@@ -276,11 +281,11 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                 <p className="mt-5 max-w-[46ch] text-[clamp(1.3rem,2.2vw,1.75rem)] font-medium leading-snug tracking-[-0.02em] text-bone">{cs.outcome}</p>
                 <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-rule pt-6">
                   <Link href="/#contact" className="btn btn-primary">
-                    Start a project like this <Arrow />
+                    Start a project like this
                   </Link>
                   {project.liveUrl && (
                     <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                      See it live <Arrow />
+                      See it live
                     </a>
                   )}
                 </div>

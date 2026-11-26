@@ -1,4 +1,4 @@
-import { currentlyBuilding as cb } from "@/data/portfolio";
+import { getContent } from "@/lib/content";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { RevealLines } from "@/components/ui/Reveal";
 import { reveal } from "@/lib/reveal";
@@ -10,7 +10,8 @@ const TRACK = [
 ];
 
 /** Now building as one wide banner: info left, progress + focus right. */
-export function CurrentlyBuilding() {
+export async function CurrentlyBuilding() {
+  const { currentlyBuilding: cb } = await getContent();
   const updated = new Date(cb.updated + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   return (
     <section aria-label="Currently building" className="section-y relative">

@@ -4,7 +4,7 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useEffect, useRef, useState } from "react";
 import { useIntro } from "@/components/providers/IntroProvider";
-import { person } from "@/data/portfolio";
+import { useContent } from "@/components/providers/ContentProvider";
 import { pad } from "@/lib/utils";
 
 const SESSION_KEY = "intro-seen";
@@ -15,6 +15,7 @@ const COUNT_MS = 1050;
  * Plays once per session on tablet/desktop, never with reduced motion. ~1.6s total.
  */
 export function Preloader() {
+  const { person } = useContent();
   const { setReady } = useIntro();
   const reduce = useReducedMotion();
   const lenis = useLenis();
